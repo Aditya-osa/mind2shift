@@ -79,14 +79,13 @@ export default function Home() {
       />
       <main>
         <HeroSection />
-        <AboutSection />
-        <FeaturedProjects onScrollTo={handleScrollTo} />
-        <LatestWorksHover />
         <ExploreBrief />
         <ServicesSection />
         <MarqueeClients />
-        <InstagramSection />
         <StudiosSection />
+        <InstagramSection />
+        <AboutSection />
+        <LatestWorksHover />
         <ContactCTA />
       </main>
       <Footer />

@@ -1,17 +1,57 @@
 import { useEffect, useState } from 'react'
 import mindshiftLogo from '../assets/mindshift-logo.png'
 
+const NAV_ITEMS = [
+  { label: 'Home', href: '#top' },
+  {
+    label: 'Work',
+    href: '#work',
+    dropdown: [
+      { label: 'All Work', href: '#work' },
+      { label: 'Launch Your Brand', href: '#brief' },
+      { label: 'Reposition Your Offerings', href: '#brief' },
+      { label: 'Elevate Your Presence', href: '#brief' },
+      { label: 'Build Demand', href: '#brief' },
+      { label: 'Commission a Film', href: '#brief' },
+    ],
+  },
+  {
+    label: 'Services',
+    href: '#services',
+    dropdown: [
+      { label: 'Brand & Campaign Strategy', href: '#services' },
+      { label: 'Digital & Social Marketing', href: '#services' },
+      { label: 'Creative Design & Identity', href: '#services' },
+      { label: 'Media Planning & Buying', href: '#services' },
+      { label: 'Content Production', href: '#services' },
+    ],
+  },
+  { label: 'MindShift Studios', href: '#studios' },
+  { label: 'About', href: '#about' },
+  {
+    label: 'Perspectives',
+    href: '#perspectives',
+    dropdown: [
+      { label: 'Articles', href: '#perspectives' },
+      { label: 'Press', href: '#perspectives' },
+      { label: 'Research & Reports', href: '#perspectives' },
+      { label: 'Agency Updates', href: '#perspectives' },
+    ],
+  },
+  { label: 'Careers', href: '#careers' },
+]
+
 export default function Header({ menuOpen, onToggleMenu }) {
-  const [contactOpen, setContactOpen] = useState(false)
+  const [openDropdown, setOpenDropdown] = useState(null)
   const [belowHero, setBelowHero] = useState(false)
 
   useEffect(() => {
     function onScroll() {
-      const hero = document.getElementById('wheelBanner')
+      const hero = document.getElementById('heroSection')
       if (hero) {
         setBelowHero(hero.getBoundingClientRect().bottom <= 84)
       } else {
-        setBelowHero(window.scrollY > window.innerHeight * 0.8)
+        setBelowHero(window.scrollY > window.innerHeight * 0.85)
       }
     }
 
@@ -27,54 +67,6 @@ export default function Header({ menuOpen, onToggleMenu }) {
   return (
     <header className={`ms-header ${belowHero ? 'is-below-hero' : ''}`}>
       <div className="ms-header-inner">
-        <div className="ms-header-left">
-          <button
-            type="button"
-            className="ms-menu-trigger"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            onClick={onToggleMenu}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-
-          <div
-            className="ms-contact-dropdown"
-            onMouseEnter={() => setContactOpen(true)}
-            onMouseLeave={() => setContactOpen(false)}
-          >
-            <button
-              type="button"
-              className="ms-header-link"
-              aria-expanded={contactOpen}
-              onClick={() => setContactOpen((prev) => !prev)}
-            >
-              Contact
-              <span className="ms-caret" aria-hidden="true">
-                ▾
-              </span>
-            </button>
-
-            {contactOpen && (
-              <ul className="ms-dropdown-menu">
-                <li>
-                  <a href="mailto:hello@mindshift.interactive">
-                    hello@mindshift.interactive
-                  </a>
-                </li>
-                <li>
-                  <a href="#contact">New Business</a>
-                </li>
-                <li>
-                  <a href="#careers">Careers</a>
-                </li>
-              </ul>
-            )}
-          </div>
-        </div>
-
         <a
           href="#top"
           className="ms-header-logo-link"
@@ -87,11 +79,64 @@ export default function Header({ menuOpen, onToggleMenu }) {
           />
         </a>
 
-        <div className="ms-header-right">
+        <nav className="ms-nav" aria-label="Primary Navigation">
+          {NAV_ITEMS.map((item) =>
+            item.dropdown ? (
+              <div
+                key={item.label}
+                className="ms-nav-dropdown"
+                onMouseEnter={() => setOpenDropdown(item.label)}
+                onMouseLeave={() => setOpenDropdown(null)}
+              >
+                <a
+                  href={item.href}
+                  className="ms-header-link"
+                  aria-expanded={openDropdown === item.label}
+                  onFocus={() => setOpenDropdown(item.label)}
+                >
+                  {item.label}
+                  <span className="ms-caret" aria-hidden="true">
+                    ▾
+                  </span>
+                </a>
+                {openDropdown === item.label && (
+                  <ul className="ms-dropdown-menu">
+                    {item.dropdown.map((sub) => (
+                      <li key={sub.label}>
+                        <a
+                          href={sub.href}
+                          onClick={() => setOpenDropdown(null)}
+                        >
+                          {sub.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : (
+              <a key={item.label} href={item.href} className="ms-header-link">
+                {item.label}
+              </a>
+            ),
+          )}
+
           <a href="#contact" className="ms-header-cta">
-            Let&apos;s Create a Shift
+            Contact
           </a>
-        </div>
+        </nav>
+
+        <button
+          type="button"
+          className="ms-menu-trigger"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          onClick={onToggleMenu}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </div>
     </header>
   )

@@ -1,172 +1,572 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import gateOpeningVideo from '../assets/gate-opening.mp4'
+import img4 from '../assets/image copy 3.png'
+import portfolioShowreelVideo from '../assets/leela-hero.mp4'
+import mindshiftLogo from '../assets/mindshift-logo.png'
 import wheel1 from '../assets/wheel/wheel-1.jpg'
 import wheel2 from '../assets/wheel/wheel-2.jpg'
-import wheel3 from '../assets/wheel/wheel-3.jpg'
-import wheel4 from '../assets/wheel/wheel-4.jpg'
+import './HeroSection.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const WHEEL_CARDS = [
-  { src: wheel1, alt: 'Brand Strategy & Positioning' },
-  { src: wheel2, alt: 'Hospitality Experience Design' },
-  { src: wheel3, alt: 'Integrated Campaign Outreach' },
-  { src: wheel4, alt: 'Creative Direction & Identity' },
-  { src: wheel1, alt: 'Digital Storytelling' },
-  { src: wheel2, alt: 'Editorial & Cultural Curation' },
-  { src: wheel3, alt: 'Strategic Intelligence' },
-  { src: wheel4, alt: 'Perception Architecture' },
+const PORTFOLIO_INTRO_MS = 1600
+
+const HERO_PROJECTS = [
+  {
+    id: '01',
+    title: 'The Leela Coorg Forest Sanctuary',
+    location: 'Coorg, Karnataka',
+    category: 'Brand Architecture & Destination Film',
+    video: portfolioShowreelVideo,
+    image: wheel1,
+    href: '#work',
+  },
+  {
+    id: '02',
+    title: 'JW Marriott Golfshire',
+    location: 'Bengaluru, Karnataka',
+    category: 'Integrated Positioning & Launch',
+    image: wheel2,
+    href: '#work',
+  },
+  {
+    id: '03',
+    title: 'The Taj Mahal Palace',
+    location: 'Mumbai, Maharashtra',
+    category: 'Editorial Storytelling & Digital Presence',
+    image: img4,
+    href: '#work',
+  },
 ]
-
-function getWheelRadius() {
-  const rawVal = getComputedStyle(document.documentElement)
-    .getPropertyValue('--wheel-radius')
-    .trim()
-  const parsed = parseFloat(rawVal)
-  if (!Number.isNaN(parsed) && parsed > 0) return parsed
-
-  const w = window.innerWidth
-  if (w <= 360) return 96
-  if (w <= 480) return 118
-  if (w <= 640) return 140
-  if (w <= 991) return 165
-  if (w <= 1199) return 205
-  if (w <= 1400) return 250
-  return 275
-}
-
-function layoutWheelCards(cards) {
-  const radius = getWheelRadius()
-  const angleStep = 360 / cards.length
-
-  cards.forEach((card, i) => {
-    const angleDeg = i * angleStep - 90
-    const angleRad = (angleDeg * Math.PI) / 180
-    gsap.set(card, {
-      x: radius * Math.cos(angleRad),
-      y: radius * Math.sin(angleRad),
-      rotation: 0,
-      force3D: true,
-    })
-  })
-}
 
 export default function HeroSection() {
   const sectionRef = useRef(null)
-  const wheelRef = useRef(null)
-  const watermarkRef = useRef(null)
+  const introStageRef = useRef(null)
+  const introOverlayRef = useRef(null)
+  const introScrimRef = useRef(null)
+  const gateVideoRef = useRef(null)
+  const portfolioVideoRef = useRef(null)
+  const portfolioTimerRef = useRef(null)
+  const gateZoomTweenRef = useRef(null)
+  const heroVideoRef = useRef(null)
+  const introStartedRef = useRef(false)
+  const gateEndedRef = useRef(false)
+  const introDoneRef = useRef(false)
+
+  const mediaRef = useRef(null)
+  const slideRefs = useRef([])
+  const infoRef = useRef(null)
+  const prevIndexRef = useRef(0)
+
+  const [introVisible, setIntroVisible] = useState(() => {
+    if (typeof window === 'undefined') return true
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  })
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  const unlockScroll = useCallback(() => {
+    document.documentElement.style.overflow = ''
+    document.body.style.overflow = ''
+  }, [])
+
+  const revealHomepageHero = useCallback(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const lines = section.querySelectorAll('.ms-hero-line')
+    const eyebrow = section.querySelector('.ms-hero-eyebrow')
+    const bottom = section.querySelector('.ms-hero-bottom')
+
+    gsap
+      .timeline()
+      .fromTo(
+        lines,
+        { yPercent: 105, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: 'power3.out',
+        },
+      )
+      .fromTo(
+        [eyebrow, bottom],
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: 'power2.out',
+        },
+        0.2,
+      )
+  }, [])
+
+  const finishIntro = useCallback(() => {
+    if (introDoneRef.current) return
+    introDoneRef.current = true
+    window.clearTimeout(portfolioTimerRef.current)
+    unlockScroll()
+
+    const stage = introStageRef.current
+    if (!stage) {
+      setIntroVisible(false)
+      revealHomepageHero()
+      ScrollTrigger.refresh()
+      return
+    }
+
+    revealHomepageHero()
+
+    gsap.to(stage, {
+      opacity: 0,
+      duration: 0.8,
+      ease: 'power3.out',
+      onComplete: () => {
+        setIntroVisible(false)
+        ScrollTrigger.refresh()
+      },
+    })
+  }, [revealHomepageHero, unlockScroll])
+
+  const startGateSequence = useCallback(() => {
+    if (introStartedRef.current || introDoneRef.current) return
+    introStartedRef.current = true
+
+    const overlay = introOverlayRef.current
+    const gateVideo = gateVideoRef.current
+
+    if (overlay) {
+      gsap.to(overlay, { opacity: 0, duration: 0.5, ease: 'power2.out' })
+    }
+
+    if (!gateVideo) {
+      finishIntro()
+      return
+    }
+
+    gateVideo.currentTime = 0
+    const playPromise = gateVideo.play()
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        finishIntro()
+      })
+    }
+
+    const zoomDuration =
+      Number.isFinite(gateVideo.duration) && gateVideo.duration > 2.5
+        ? gateVideo.duration - 2.5
+        : 3.5
+
+    gateZoomTweenRef.current = gsap.fromTo(
+      gateVideo,
+      { scale: 1 },
+      { scale: 1.1, duration: zoomDuration, ease: 'power2.inOut' },
+    )
+  }, [finishIntro])
+
+  const handleGateEnded = useCallback(() => {
+    if (gateEndedRef.current || introDoneRef.current) return
+    gateEndedRef.current = true
+
+    const gateVideo = gateVideoRef.current
+    if (gateVideo && !gateVideo.paused) {
+      gateVideo.pause()
+    }
+    const portfolioVideo = portfolioVideoRef.current
+
+    if (!portfolioVideo) {
+      finishIntro()
+      return
+    }
+
+    portfolioVideo.currentTime = 0
+    const playPromise = portfolioVideo.play()
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        finishIntro()
+      })
+    }
+
+    gsap
+      .timeline({ delay: 0.2 })
+      .fromTo(
+        portfolioVideo,
+        { opacity: 0, scale: 1.04 },
+        { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' },
+        0,
+      )
+      .to(
+        [gateVideo, introScrimRef.current],
+        { opacity: 0, duration: 0.75, ease: 'power2.out' },
+        0.15,
+      )
+
+    portfolioTimerRef.current = window.setTimeout(
+      finishIntro,
+      PORTFOLIO_INTRO_MS,
+    )
+  }, [finishIntro])
+
+  const handleGateTimeUpdate = useCallback(() => {
+    const gateVideo = gateVideoRef.current
+    if (!gateVideo || gateEndedRef.current || introDoneRef.current) return
+    if (
+      Number.isFinite(gateVideo.duration) &&
+      gateVideo.duration > 2.5 &&
+      gateVideo.currentTime >= gateVideo.duration - 2.5
+    ) {
+      handleGateEnded()
+    }
+  }, [handleGateEnded])
+
+  useEffect(() => {
+    if (!introVisible) {
+      unlockScroll()
+      return
+    }
+
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+
+    let touchStartY = 0
+
+    function onWheel(e) {
+      e.preventDefault()
+      if (e.deltaY > 0) startGateSequence()
+    }
+
+    function onTouchStart(e) {
+      touchStartY = e.touches[0]?.clientY ?? 0
+    }
+
+    function onTouchMove(e) {
+      e.preventDefault()
+      const currentY = e.touches[0]?.clientY ?? 0
+      if (touchStartY - currentY > 24) startGateSequence()
+    }
+
+    function onKeyDown(e) {
+      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+        e.preventDefault()
+        startGateSequence()
+      } else if (e.key === 'Escape') {
+        finishIntro()
+      }
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: false })
+    window.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('keydown', onKeyDown)
+      window.clearTimeout(portfolioTimerRef.current)
+      gateZoomTweenRef.current?.kill()
+      unlockScroll()
+    }
+  }, [finishIntro, introVisible, startGateSequence, unlockScroll])
 
   useEffect(() => {
     const section = sectionRef.current
-    const wheel = wheelRef.current
-    if (!section || !wheel) return
+    const media = mediaRef.current
+    const introStage = introStageRef.current
+    const introOverlay = introOverlayRef.current
+    const portfolioVideo = portfolioVideoRef.current
+    const gateVideo = gateVideoRef.current
+    const introScrim = introScrimRef.current
+    if (!section || !media) return
 
-    const cards = Array.from(wheel.querySelectorAll('.gallery-image-card'))
-    if (!cards.length) return
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
 
     const ctx = gsap.context(() => {
-      layoutWheelCards(cards)
+      slideRefs.current.forEach((slide, idx) => {
+        if (!slide) return
+        gsap.set(slide, {
+          opacity: idx === 0 ? 1 : 0,
+          zIndex: idx === 0 ? 2 : 1,
+          scale: 1,
+          clipPath: 'inset(0% 0% 0% 0%)',
+        })
+      })
 
-      const tl = gsap.timeline({
+      if (prefersReduced) return
+
+      gsap.to(media, {
+        yPercent: 8,
+        scale: 1.04,
+        ease: 'none',
         scrollTrigger: {
           trigger: section,
-          start: 'top 86px',
-          end: '+=2200',
-          pin: true,
-          pinType: 'transform',
-          scrub: 1.2,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
         },
       })
 
-      tl.to(wheel, { rotation: 120, ease: 'none' }, 0)
-      tl.to(cards, { rotation: -120, ease: 'none' }, 0)
-      tl.fromTo(
-        wheel,
-        { scale: 0.88 },
-        { scale: 1.06, ease: 'power2.out' },
-        0,
-      )
-      if (watermarkRef.current) {
-        tl.to(watermarkRef.current, { x: -45, ease: 'none' }, 0)
+      const content = section.querySelector('.ms-hero-content')
+      if (content) {
+        gsap.to(content, {
+          y: -60,
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '70% top',
+            scrub: true,
+          },
+        })
       }
     }, sectionRef)
 
-    let resizeTimer = null
-    function handleResize() {
-      window.clearTimeout(resizeTimer)
-      resizeTimer = window.setTimeout(() => {
-        layoutWheelCards(cards)
-        ScrollTrigger.refresh()
-      }, 150)
-    }
-
-    window.addEventListener('resize', handleResize)
     return () => {
-      window.clearTimeout(resizeTimer)
-      window.removeEventListener('resize', handleResize)
+      gsap.killTweensOf([
+        introStage,
+        introOverlay,
+        portfolioVideo,
+        gateVideo,
+        introScrim,
+      ])
       ctx.revert()
     }
   }, [])
 
+  useEffect(() => {
+    const hv = heroVideoRef.current
+    if (!hv) return
+    if (!introVisible && activeIndex === 0) {
+      hv.play().catch(() => {})
+    } else if (!hv.paused) {
+      hv.pause()
+    }
+  }, [activeIndex, introVisible])
+
+  useEffect(() => {
+    const prevIdx = prevIndexRef.current
+    if (prevIdx === activeIndex) return
+    prevIndexRef.current = activeIndex
+
+    const prevSlide = slideRefs.current[prevIdx]
+    const nextSlide = slideRefs.current[activeIndex]
+    if (!nextSlide) return
+
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    if (prefersReduced) {
+      if (prevSlide) gsap.set(prevSlide, { opacity: 0, zIndex: 1 })
+      gsap.set(nextSlide, { opacity: 1, zIndex: 2, scale: 1 })
+      return
+    }
+
+    if (prevSlide) {
+      gsap.set(prevSlide, { zIndex: 1 })
+      gsap.to(prevSlide, {
+        opacity: 0,
+        duration: 0.7,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      })
+    }
+
+    gsap.set(nextSlide, { zIndex: 2 })
+    gsap.fromTo(
+      nextSlide,
+      { opacity: 1, clipPath: 'inset(0% 0% 0% 100%)', scale: 1.06 },
+      {
+        opacity: 1,
+        clipPath: 'inset(0% 0% 0% 0%)',
+        scale: 1,
+        duration: 0.85,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      },
+    )
+
+    if (infoRef.current) {
+      gsap.fromTo(
+        infoRef.current,
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', overwrite: 'auto' },
+      )
+    }
+  }, [activeIndex])
+
+  const project = HERO_PROJECTS[activeIndex]
+  const progressPct = ((activeIndex + 1) / HERO_PROJECTS.length) * 100
+
+  function handlePrev() {
+    setActiveIndex((i) => (i - 1 + HERO_PROJECTS.length) % HERO_PROJECTS.length)
+  }
+
+  function handleNext() {
+    setActiveIndex((i) => (i + 1) % HERO_PROJECTS.length)
+  }
+
   return (
     <section
       ref={sectionRef}
-      className="wheel-banner-section"
-      id="wheelBanner"
-      aria-label="MindShift Interactive Showcase"
+      id="heroSection"
+      className="ms-hero"
+      aria-label="Featured Hospitality Projects"
     >
-      <div className="wheel-banner-stage">
-        <div
-          ref={watermarkRef}
-          className="wheel-banner-watermark"
-          aria-hidden="true"
-        >
-          MINDSHIFT
-        </div>
+      {introVisible && (
+        <div ref={introStageRef} className="ms-intro-stage">
+          <video
+            ref={gateVideoRef}
+            src={gateOpeningVideo}
+            className="ms-intro-video ms-intro-video--gate"
+            muted
+            playsInline
+            preload="auto"
+            onTimeUpdate={handleGateTimeUpdate}
+            onEnded={handleGateEnded}
+            onError={finishIntro}
+          />
+          <video
+            ref={portfolioVideoRef}
+            src={portfolioShowreelVideo}
+            className="ms-intro-video ms-intro-video--portfolio"
+            muted
+            playsInline
+            preload="metadata"
+            onEnded={finishIntro}
+            onError={finishIntro}
+          />
+          <div ref={introScrimRef} className="ms-intro-scrim" aria-hidden="true" />
 
-        <div className="wheel-banner-content">
-          <span className="khil-hero-eyebrow-tag">
-            INSIGHTFUL INTEGRATED OUTREACH.
+          <div ref={introOverlayRef} className="ms-intro-overlay">
+            <img
+              src={mindshiftLogo}
+              alt="MindShift Interactive"
+              className="ms-intro-logo"
+            />
+            <p className="ms-intro-tagline">
+              A shift in perspective begins here.
+            </p>
+            <div className="ms-intro-scroll" aria-hidden="true">
+              <span>SCROLL TO ENTER</span>
+              <span className="ms-intro-scroll-line" />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="ms-intro-skip"
+            onClick={finishIntro}
+          >
+            Skip Intro
+          </button>
+        </div>
+      )}
+
+      <div ref={mediaRef} className="ms-hero-media">
+        {HERO_PROJECTS.map((item, idx) => (
+          <div
+            key={item.id}
+            ref={(el) => {
+              slideRefs.current[idx] = el
+            }}
+            className="ms-hero-slide"
+          >
+            {item.video && !introVisible ? (
+              <video
+                ref={idx === 0 ? heroVideoRef : undefined}
+                src={item.video}
+                poster={item.image}
+                className="ms-hero-video"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+              />
+            ) : (
+              <img
+                src={item.image}
+                alt={`${item.title} — ${item.location}`}
+                className="ms-hero-img"
+                loading={idx === 0 ? 'eager' : 'lazy'}
+              />
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="ms-hero-scrim" aria-hidden="true" />
+
+      <div className="ms-hero-content ms-container">
+        <p className="ms-hero-eyebrow">Insightful Integrated Outreach.</p>
+
+        <h1 className="ms-hero-title">
+          <span className="ms-hero-line-mask">
+            <span className="ms-hero-line">Changing how the</span>
           </span>
-          <h1 className="wheel-banner-heading">
-            <span className="hero-heading-line">
-              Every Brand <span className="hero-heading-accent">Has a</span>
-            </span>
-            <span className="hero-heading-line">Perception.</span>
-            <span className="hero-heading-line">
-              Every Perception{' '}
-              <span className="hero-heading-accent">Can Shift.</span>
-            </span>
-          </h1>
-          <p className="wheel-banner-desc">
-            We bring together strategic intelligence, creative distinction and
-            integrated execution to shape how the world sees and experiences
-            hospitality brands.
-          </p>
-     
-        </div>
+          <span className="ms-hero-line-mask">
+            <span className="ms-hero-line">world sees hospitality.</span>
+          </span>
+        </h1>
 
-        <div className="wheel-orbit-wrapper">
-          <div className="gallery-wheel-orbit-ring" aria-hidden="true" />
-          <div ref={wheelRef} className="gallery-circle-wheel">
-            {WHEEL_CARDS.map((card, idx) => (
+        <div className="ms-hero-bottom">
+          <div ref={infoRef} className="ms-hero-project">
+            <div className="ms-hero-project-meta">
+              <span>{project.id} / 03</span>
+              <span>•</span>
+              <span>{project.location}</span>
+            </div>
+            <h2 className="ms-hero-project-title">{project.title}</h2>
+            <div className="ms-hero-project-sub">
+              <span>{project.category}</span>
+              <a href={project.href} className="ms-hero-project-link">
+                View Project ↗
+              </a>
+            </div>
+          </div>
+
+          <div className="ms-hero-controls">
+            <div className="ms-hero-progress" aria-hidden="true">
               <div
-                key={`${card.alt}-${idx}`}
-                className={`gallery-image-card slot-0${idx + 1}`}
+                className="ms-hero-progress-bar"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <div className="ms-hero-arrows">
+              <button
+                type="button"
+                className="ms-hero-arrow"
+                aria-label="Previous featured project"
+                onClick={handlePrev}
               >
-                <img
-                  src={card.src}
-                  alt={card.alt}
-                  className="gallery-image"
-                  loading="lazy"
-                />
-              </div>
-            ))}
+                ←
+              </button>
+              <button
+                type="button"
+                className="ms-hero-arrow"
+                aria-label="Next featured project"
+                onClick={handleNext}
+              >
+                →
+              </button>
+            </div>
           </div>
         </div>
+      </div>
+
+      <div className="ms-hero-scroll-hint" aria-hidden="true">
+        <span>Scroll</span>
+        <span className="ms-hero-scroll-line" />
       </div>
     </section>
   )

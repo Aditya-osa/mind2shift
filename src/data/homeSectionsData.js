@@ -135,7 +135,7 @@ export const MARQUEE_CLIENTS = [
   {
     name: 'ITC GRAND GOA',
     logo: logoItcGrandGoa,
-    invert: true,
+    darkBg: true,
     note: 'Responsible Luxury Experiences',
   },
   {

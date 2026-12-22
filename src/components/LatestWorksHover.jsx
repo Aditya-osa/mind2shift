@@ -1,5 +1,8 @@
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef, useState } from 'react'
+
+gsap.registerPlugin(ScrollTrigger)
 import img2 from '../assets/image copy.png'
 import img3 from '../assets/image copy 2.png'
 import img4 from '../assets/image copy 3.png'
@@ -17,8 +20,8 @@ const SAMPLE_HOVER_WORKS = [
     title: 'Taj Rishikesh Resort & Spa',
     category: 'Brand Film & Campaign',
     logo: 'TAJ RISHIKESH',
-    mainImage: tajRishikesh2,
-    secondaryImage1: tajRishikesh1,
+    mainImage: tajRishikesh1,
+    secondaryImage1: tajRishikesh2,
     secondaryImage2: tajRishikesh3,
   },
   {
@@ -63,6 +66,25 @@ function ProjectHoverCard({ project }) {
     ).matches
 
     const ctx = gsap.context(() => {
+      if (!prefersReduced) {
+        gsap.fromTo(
+          card,
+          { clipPath: 'inset(0% 100% 0% 0%)', x: -32, opacity: 0 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            x: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 85%',
+              toggleActions: 'play none none reverse',
+            },
+          },
+        )
+      }
+
       const mm = gsap.matchMedia()
 
       mm.add('(min-width: 768px)', () => {
@@ -200,9 +222,25 @@ function ProjectHoverCard({ project }) {
 export default function LatestWorksHover({ projects = SAMPLE_HOVER_WORKS }) {
   return (
     <section
-      className="lwh-sec ms-container"
+      id="work"
+      className="lwh-sec ms-sec--dark ms-container"
       aria-label="Latest Works Showcase"
     >
+      <div className="ms-sec-head">
+        <div className="ms-sec-head-copy">
+          <span className="ms-sec-eyebrow">SELECTED WORKS</span>
+          <h2 className="ms-sec-title">The shifts we’ve created.</h2>
+          <p className="ms-sec-desc">
+            Every destination has a story. We bring it to life through strategic
+            thinking, distinctive creative and integrated communication.
+          </p>
+        </div>
+
+        <a href="#contact" className="ms-sec-link">
+          VIEW ALL PROJECTS ↗
+        </a>
+      </div>
+
       <div className="lwh-list">
         {projects.map((project) => (
           <ProjectHoverCard key={project.id} project={project} />

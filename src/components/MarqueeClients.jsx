@@ -42,7 +42,7 @@ export default function MarqueeClients() {
               <img
                 src={client.logo}
                 alt={client.name}
-                className={`ms-client-logo ${client.invert ? 'is-inverted' : ''}`}
+                className={`ms-client-logo ${client.darkBg ? 'is-dark-bg' : ''}`}
                 loading="lazy"
               />
             </button>

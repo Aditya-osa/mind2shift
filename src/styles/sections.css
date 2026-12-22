@@ -411,13 +411,9 @@
 .ms-marquee-track {
   display: flex;
   align-items: center;
-  gap: clamp(2.5rem, 5vw, 5rem);
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
   width: max-content;
   animation: ms-marquee-scroll 28s linear infinite;
-}
-
-.ms-marquee-wrap:hover .ms-marquee-track {
-  animation-play-state: paused;
 }
 
 @keyframes ms-marquee-scroll {
@@ -430,26 +426,17 @@
 }
 
 .ms-client-item {
-  border: 2px solid transparent;
-  background: #FFFFFF;
-  border-radius: 16px;
-  width: clamp(230px, 24vw, 310px);
-  height: clamp(128px, 13vw, 170px);
-  padding: 0.25rem 0.5rem;
+  border: 1px solid rgba(244, 240, 232, 0.16);
+  background: #080808;
+  border-radius: 50%;
+  width: clamp(185px, 18.5vw, 250px);
+  height: clamp(185px, 18.5vw, 250px);
+  padding: 1.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  opacity: 0.88;
-  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-.ms-client-item:hover,
-.ms-client-item.is-selected {
-  opacity: 1;
-  border-color: #A4B58A;
-  transform: translateY(-2px);
 }
 
 .ms-client-logo {
@@ -457,10 +444,13 @@
   height: 100%;
   object-fit: contain;
   display: block;
+  filter: grayscale(1) brightness(0.65) contrast(4) invert(1);
+  mix-blend-mode: screen;
 }
 
-.ms-client-logo.is-inverted {
-  filter: invert(1);
+.ms-client-logo.is-dark-bg {
+  filter: contrast(1.4) brightness(1.15);
+  mix-blend-mode: screen;
 }
 
 .ms-client-note {
@@ -475,6 +465,45 @@
 }
 
 /* SECTION 06: Instagram */
+.ms-ig-toast {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 1.35rem;
+  border: 0;
+  border-radius: 50px;
+  background: rgb(19, 20, 21);
+  color: #F6F4EF;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25);
+}
+
+.ms-ig-toast-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.ms-ig-toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #A4B58A;
+  transform-origin: left center;
+}
+
 .ms-ig-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

@@ -82,14 +82,17 @@ export default function AboutSection() {
       }
 
       const mm = gsap.matchMedia()
-      const addStageScrub = (query, { startW, endW, startR, xDist, start, end }) => {
+      const addStageScrub = (query, { startW, endW, startR, xDist, start, end, pin }) => {
         mm.add(query, () => {
           const tl = gsap.timeline({
             scrollTrigger: {
-              trigger: stage,
+              trigger: pin ? section : stage,
               start,
               end,
-              scrub: 2.2,
+              pin: Boolean(pin),
+              pinSpacing: Boolean(pin),
+              anticipatePin: pin ? 1 : 0,
+              scrub: 1.5,
               invalidateOnRefresh: true,
             },
           })
@@ -112,16 +115,18 @@ export default function AboutSection() {
         endW: '46%',
         startR: '18px',
         xDist: 18,
-        start: 'top 85%',
-        end: 'bottom 15%',
+        start: 'top 76px',
+        end: '+=900',
+        pin: true,
       })
       addStageScrub('(min-width: 768px) and (max-width: 991px)', {
         startW: '40%',
         endW: '50%',
         startR: '16px',
         xDist: 8,
-        start: 'top 85%',
-        end: 'bottom 20%',
+        start: 'top 76px',
+        end: '+=750',
+        pin: true,
       })
       addStageScrub('(max-width: 767px)', {
         startW: '88%',
@@ -130,6 +135,7 @@ export default function AboutSection() {
         xDist: 0,
         start: 'top 88%',
         end: 'bottom 30%',
+        pin: false,
       })
     }, sectionRef)
 

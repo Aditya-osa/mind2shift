@@ -1,152 +1,188 @@
 /* Header */
 .ms-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
   z-index: 40;
   width: 100%;
-  background: rgba(246, 245, 241, 0.96);
-  border-bottom: 1px solid var(--border);
-  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  background: transparent;
+  color: #F6F4EF;
+  border-bottom: 1px solid rgba(246, 244, 239, 0.14);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .ms-header.is-below-hero {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  color: #141518;
+  border-bottom-color: var(--border);
   box-shadow: 0 6px 24px rgba(2, 2, 2, 0.06);
 }
 
 .ms-header-inner {
   width: 100%;
-  padding: 1.1rem var(--ms-container-pad);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 1rem;
-}
-
-.ms-header-left {
+  padding: 1rem var(--ms-container-pad);
   display: flex;
   align-items: center;
-}
-
-.ms-menu-trigger {
-  width: 44px;
-  height: 36px;
-  border: 0;
-  border-left: 1px solid rgba(20, 21, 24, 0.16);
-  border-right: 1px solid rgba(20, 21, 24, 0.16);
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-
-.ms-menu-trigger span {
-  display: block;
-  width: 20px;
-  height: 2px;
-  background: var(--ink);
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.ms-contact-dropdown {
-  position: relative;
-  padding: 0 1.25rem;
-  border-right: 1px solid rgba(20, 21, 24, 0.16);
-}
-
-.ms-header-link {
-  border: 0;
-  background: transparent;
-  padding: 0.35rem 0;
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.ms-dropdown-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  min-width: 230px;
-  margin: 0.35rem 0 0;
-  padding: 0.6rem 0;
-  list-style: none;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 12px 30px rgba(2, 2, 2, 0.1);
-}
-
-.ms-dropdown-menu a {
-  display: block;
-  padding: 0.5rem 1rem;
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 0.86rem;
-}
-
-.ms-dropdown-menu a:hover {
-  background: var(--surface-subtle);
-  color: #1D3C2D;
+  justify-content: space-between;
+  gap: 1.5rem;
 }
 
 .ms-header-logo-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  flex-shrink: 0;
 }
 
 .ms-header-logo {
-  display: block;
-  height: 52px;
+  height: 38px;
   width: auto;
-  object-fit: contain;
+  display: block;
+  filter: brightness(0) invert(1);
+  transition: filter 0.3s ease;
 }
 
-.ms-header-right {
+.ms-header.is-below-hero .ms-header-logo {
+  filter: none;
+}
+
+.ms-nav {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: clamp(1rem, 1.65vw, 1.75rem);
+}
+
+.ms-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.88;
+  transition: opacity 0.2s ease;
+}
+
+.ms-header-link:hover {
+  opacity: 1;
+}
+
+.ms-caret {
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+
+.ms-nav-dropdown {
+  position: relative;
+}
+
+.ms-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  left: 0;
+  min-width: 230px;
+  margin: 0;
+  padding: 0.6rem;
+  list-style: none;
+  background: #FFFFFF;
+  color: #141518;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(2, 2, 2, 0.14);
+}
+
+.ms-dropdown-menu a {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #141518;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ms-dropdown-menu a:hover {
+  background: #F4F0E8;
+  color: #1D3C2D;
 }
 
 .ms-header-cta {
-  display: inline-block;
-  padding: 0.65rem 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.48rem 1rem;
   border-radius: 999px;
-  border: 1px solid #1D3C2D;
-  background: #1D3C2D;
-  color: #F6F4EF;
-  font-size: 0.82rem;
+  border: 1px solid currentColor;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: inherit;
   text-decoration: none;
+  white-space: nowrap;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .ms-header-cta:hover {
-  background: #C9A468;
-  border-color: #C9A468;
-  color: #020202;
+  background: #F6F4EF;
+  color: #141518;
+  border-color: #F6F4EF;
 }
 
-@media (max-width: 720px) {
-  .ms-contact-dropdown,
-  .ms-header-right {
+.ms-header.is-below-hero .ms-header-cta:hover {
+  background: #141518;
+  color: #FFFFFF;
+  border-color: #141518;
+}
+
+.ms-menu-trigger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ms-menu-trigger span {
+  display: block;
+  width: 24px;
+  height: 1.5px;
+  background: currentColor;
+}
+
+@media (max-width: 1120px) {
+  .ms-nav {
     display: none;
   }
 
-  .ms-header-inner {
-    grid-template-columns: auto 1fr auto;
+  .ms-menu-trigger {
+    display: inline-flex;
+    align-items: flex-end;
   }
 }
 
+@media (max-width: 640px) {
+  .ms-header-inner {
+    padding: 0.85rem var(--ms-container-pad);
+  }
+
+  .ms-header-logo {
+    height: 32px;
+  }
+}
