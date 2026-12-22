@@ -489,13 +489,12 @@ export default function HeroSection() {
               <video
                 ref={idx === 0 ? heroVideoRef : undefined}
                 src={item.video}
-                poster={item.image}
                 className="ms-hero-video"
                 autoPlay
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="auto"
               />
             ) : (
               <img
