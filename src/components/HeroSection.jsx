@@ -111,6 +111,7 @@ export default function HeroSection() {
     introDoneRef.current = true
     window.clearTimeout(portfolioTimerRef.current)
     unlockScroll()
+    window.scrollTo(0, 0)
 
     const stage = introStageRef.current
     if (!stage) {
@@ -237,6 +238,7 @@ export default function HeroSection() {
 
     function onWheel(e) {
       e.preventDefault()
+      e.stopImmediatePropagation()
       if (e.deltaY > 0) startGateSequence()
     }
 
@@ -246,6 +248,7 @@ export default function HeroSection() {
 
     function onTouchMove(e) {
       e.preventDefault()
+      e.stopImmediatePropagation()
       const currentY = e.touches[0]?.clientY ?? 0
       if (touchStartY - currentY > 24) startGateSequence()
     }
@@ -253,22 +256,23 @@ export default function HeroSection() {
     function onKeyDown(e) {
       if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
         e.preventDefault()
+        e.stopImmediatePropagation()
         startGateSequence()
       } else if (e.key === 'Escape') {
         finishIntro()
       }
     }
 
-    window.addEventListener('wheel', onWheel, { passive: false })
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchmove', onTouchMove, { passive: false })
-    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: false, capture: true })
+    window.addEventListener('keydown', onKeyDown, { capture: true })
 
     return () => {
-      window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchmove', onTouchMove)
-      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('wheel', onWheel, { capture: true })
+      window.removeEventListener('touchstart', onTouchStart, { capture: true })
+      window.removeEventListener('touchmove', onTouchMove, { capture: true })
+      window.removeEventListener('keydown', onKeyDown, { capture: true })
       window.clearTimeout(portfolioTimerRef.current)
       gateZoomTweenRef.current?.kill()
       unlockScroll()
